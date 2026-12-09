@@ -38,7 +38,13 @@ def invoke(runner: dbtRunner, *args: str):
     return res
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--resume-from", help="model name to restart from; earlier models (and "
+                    "their tests) are assumed already built and passing")
+    args = ap.parse_args(argv)
     runner = dbtRunner()
     client = get_client()
     invoke(runner, "seed")  # load job: no query bytes
@@ -51,15 +57,38 @@ def main() -> None:
     }
     order = list(TopologicalSorter(graph).static_order())
 
+    tests = {k: v for k, v in nodes.items() if v["resource_type"] == "test"}
+    built: set[str] = set(k for k, v in nodes.items() if v["resource_type"] == "seed")
+    done: set[str] = set()
+    if args.resume_from:
+        names = [models[u]["name"] for u in order]
+        i = names.index(args.resume_from)
+        built.update(order[:i])
+        done.update(
+            t for t, tn in tests.items()
+            if {d for d in tn["depends_on"]["nodes"] if not d.startswith("source.")} <= built
+        )
+        order = order[i:]
     for uid in order:
         node = models[uid]
         bq_dry_run(node["compiled_code"], f"dry_run:{uid}", client)
         invoke(runner, "run", "--select", node["name"])
-
-    tests = {k: v for k, v in nodes.items() if v["resource_type"] == "test"}
-    for uid, node in sorted(tests.items()):
-        bq_dry_run(node["compiled_code"], f"dry_run:{uid}", client)
-    invoke(runner, "test")
+        built.add(uid)
+        # Like `dbt build`: test each model as soon as its inputs exist, and stop on failure
+        # before anything downstream is built.
+        ready = sorted(
+            t for t, tn in tests.items()
+            if t not in done
+            and {d for d in tn["depends_on"]["nodes"] if not d.startswith("source.")} <= built
+        )
+        for t in ready:
+            bq_dry_run(tests[t]["compiled_code"], f"dry_run:{t}", client)
+        if ready:
+            invoke(runner, "test", "--select", *[tests[t]["name"] for t in ready])
+            done.update(ready)
+    missing = set(tests) - done
+    if missing:
+        raise SystemExit(f"{len(missing)} tests never ran: {sorted(missing)[:5]}")
     print(f"Built {len(order)} models and ran {len(tests)} tests. Costs: logs/query_costs.csv")
 
 
