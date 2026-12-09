@@ -33,6 +33,14 @@ def usd(x: float, d: int = 0) -> str:
     return f"${x:,.{d}f}"
 
 
+def fmt_p_inline(p: float) -> str:
+    """'< 1e-16' or '= 0.050' style, so it reads after a bare 'p'."""
+    from analysis.stats import fmt_p
+
+    f = fmt_p(p)
+    return f if f.startswith("<") else f"= {f}"
+
+
 def m(name: str) -> pd.DataFrame:
     return pd.read_parquet(MARTS / f"{name}.parquet")
 
@@ -65,36 +73,55 @@ def findings(st: dict) -> tuple[list[str], dict]:
         f"`{worst['step_name']}` in the closed funnel. Overall {pct(end['pct_of_step_1'], 2)} of "
         f"sessions with a `session_start` complete all seven steps in order "
         f"({int(end['entities_reached']):,} of {int(f_s.iloc[0]['entities_reached']):,}); at "
-        f"user level it is {pct(f_u['pct_of_step_1'], 2)}. "
+        f"user level it is {pct(f_u['pct_of_step_1'], 2)}. More users "
+        f"({int(f_u['entities_reached']):,}) than sessions ({int(end['entities_reached']):,}) "
+        "complete the funnel in order, because buying often spans visits. "
         + link("Funnel chart", page("funnel")) + " · "
         + link("query", "models/marts/mart_funnel_session.sql")
     ]
     ctx["worst_step"] = (prev, worst["step_name"], worst["pct_of_previous_step"])
 
-    d = st["device"]
-    out.append(
-        f"**Desktop sessions convert at {pct(d['p1'], 2)} vs {pct(d['p2'], 2)} on mobile** "
-        f"({pp(d['diff'])}, 95% CI {pp(d['ci_low'])} to {pp(d['ci_high'])}, relative "
-        f"{d['relative_lift']:+.0%}, p = {d['p_value']:.1g}; n = {d['n1']:,} / {d['n2']:,}). "
-        + link("Test", "reports/stats.md#1a-desktop-vs-mobile") + " · "
-        + link("Channels and devices", page("channels"))
-    )
     u = st["user_type"]
+    ou = st["opportunity"]["user_type"]
     out.append(
-        f"**Returning-user sessions convert at {pct(u['p1'], 2)} vs {pct(u['p2'], 2)} for new "
-        f"users** (relative {u['relative_lift']:+.0%}, p = {u['p_value']:.1g}), an association "
-        "that partly reflects intent: people who come back are further along. "
-        + link("Test", "reports/stats.md#1b-returning-vs-new-users")
+        f"**Returning users convert {u['p1'] / u['p2']:.1f}× as often as new users** "
+        f"({pct(u['p1'], 2)} vs {pct(u['p2'], 2)} of sessions; 95% CI for the gap "
+        f"{pp(u['ci_low'])} to {pp(u['ci_high'])}, p {fmt_p_inline(u['p_value'])}). The gap "
+        f"persists at checkout: {pct(ou['rates'].get('Returning', float('nan')))} of returning "
+        f"vs {pct(ou['rates'].get('New', float('nan')))} of new checkout sessions end in a "
+        "purchase. Part of this is intent, but it also points at first-time checkout friction. "
+        + link("Test", "reports/stats.md#1b-returning-vs-new-users") + " · "
+        + link("Funnel by segment", page("funnel"))
+    )
+    d, bs = st["device"], st["aov_bootstrap"]
+    small = abs(d["relative_lift"]) < st["practical_rel_diff"]
+    lead = ("Device is not a meaningful lever" if small
+            else "Device is associated with conversion")
+    aov_txt = ("and average order value is the same within noise"
+               if bs["ci_low"] <= 0 <= bs["ci_high"] else "and average order value differs")
+    out.append(
+        f"**{lead}:** desktop {pct(d['p1'], 2)} vs mobile {pct(d['p2'], 2)} session conversion "
+        f"(relative {d['relative_lift']:+.1%}, p {fmt_p_inline(d['p_value'])}, 95% CI "
+        f"{pp(d['ci_low'])} to {pp(d['ci_high'])}), {aov_txt} (desktop − mobile "
+        f"{usd(bs['diff'], 2)}, bootstrap CI {usd(bs['ci_low'], 2)} to {usd(bs['ci_high'], 2)}). "
+        "Stratifying by channel, country, user type or season does not change this. "
+        + link("Tests", "reports/stats.md#1a-desktop-vs-mobile") + " · "
+        + link("Channels and devices", page("channels"))
     )
     groups = sorted(st["channel"]["groups"], key=lambda g: -g["rate"])
     best_c, worst_c = groups[0], groups[-1]
+    total = sum(g["sessions"] for g in groups)
+    obf = next((g for g in groups if g["channel_group"] == "Obfuscated"), None)
+    obf_txt = (f" {pct(obf['sessions'] / total)} of sessions come from obfuscated sources, so "
+               "channel results describe only part of the traffic." if obf else "")
     out.append(
-        f"**Channel matters:** session conversion ranges from {pct(best_c['rate'], 2)} "
-        f"({best_c['channel_group']}) to {pct(worst_c['rate'], 2)} ({worst_c['channel_group']}); "
-        f"χ² p = {st['channel']['p_value']:.1g}, Cramér's V = {st['channel']['cramers_v']:.3f} "
-        "(statistically clear, small in effect size). "
-        + link("Test", "reports/stats.md") + " · "
-        + link("query", "models/marts/mart_channel_device.sql")
+        f"**{best_c['channel_group']} converts best, {worst_c['channel_group']} worst:** "
+        f"{pct(best_c['rate'], 2)} vs {pct(worst_c['rate'], 2)} of sessions (χ² p "
+        f"{fmt_p_inline(st['channel']['p_value'])}; Cramér's V = "
+        f"{st['channel']['cramers_v']:.3f}, a small effect overall).{obf_txt} "
+        + link("Test", "reports/stats.md#2-conversion-across-channels-chi-square-then-"
+               "holm-corrected-pairwise-tests")
+        + " · " + link("query", "models/marts/mart_channel_device.sql")
     )
     items = m("mart_item_performance")
     flagged = items[items["flag_high_views_low_atc"]]
@@ -144,28 +171,46 @@ def findings(st: dict) -> tuple[list[str], dict]:
     return out, ctx
 
 
+HINTS = {
+    "user_type": "e.g. guest checkout, fewer account and form steps for first-time buyers",
+    "channel_group": "e.g. landing-to-checkout continuity for that traffic",
+    "device_category": "e.g. that device's checkout UX",
+    "country_group": "e.g. local payment methods, shipping cost shown earlier",
+}
+
+
 def recommendations(st: dict, ctx: dict) -> list[str]:
-    o = st["opportunity"]["device_category"]
-    oc = st["opportunity"]["channel_group"]
+    # Checkout: the segment type whose worst segment has the largest conservative upside.
+    o = max(st["opportunity"].values(), key=lambda v: v["upside_worst_to_best_usd"])
+    ab = st["ab_design"]
     rfm = m("mart_rfm_segments").set_index("segment")
     young = [s for s in ("New Customers", "Potential Loyalists") if s in rfm.index]
     n_young = int(rfm.loc[young, "customers"].sum()) if young else 0
     aov = st["kpi"]["aov_usd"]
     share = 0.10  # scenario parameter, stated in the text
+    seg = o["segment_type"].replace("_", " ")
     return [
-        f"**Fix checkout on {o['worst_segment']}** (finding: device conversion gap). Checkout→"
-        f"purchase is {pct(o['rates'][o['worst_segment']])} on {o['worst_segment']} vs "
-        f"{pct(o['rates'][o['best_segment']])} on {o['best_segment']} (X = {pp(o['x'])}). "
-        f"Closing that gap on {o['worst_segment']} alone is worth about "
-        f"{usd(o['upside_worst_to_best_usd'])} over the {st['window_days']}-day window; lifting "
-        f"all checkout sessions by X would add up to {usd(o['upside_all_usd'])}. Across channel "
-        f"groups the same gap is {pp(oc['x'])}. Validate with an A/B test "
-        "([design](docs/INTERVIEW-NOTES.md#ab-test-design)).",
-        f"**Rework the {ctx['flagged']} high-view, low-add-to-cart product pages** (finding: "
-        "product leak). Test price display, imagery, size/stock messaging. If their add-to-cart "
-        f"rate reached the comparable-item median ({pct(ctx['median_atc'])}), that would be about "
-        f"{ctx['gap_atc']:,.0f} more add-to-cart sessions over the window.",
-        f"**Build a second-purchase programme** (finding: {pct(ctx['repeat'])} repeat rate). "
+        f"**Make checkout easier for {o['worst_segment']} ({seg})** (finding 2). Checkout→"
+        f"purchase is {pct(o['rates'][o['worst_segment']])} for {o['worst_segment']} vs "
+        f"{pct(o['rates'][o['best_segment']])} for {o['best_segment']} (X = {pp(o['x'])}), "
+        "the largest worst-to-best upside of any segmentation tested. Closing it for "
+        f"{o['worst_segment']} alone "
+        f"≈ {usd(o['upside_worst_to_best_usd'])} over the {st['window_days']}-day window; if all "
+        f"{o['total_checkout_sessions']:,} checkout sessions gained X, up to "
+        f"{usd(o['upside_all_usd'])} (formula and assumptions: "
+        "[stats §5](reports/stats.md#5-opportunity-sizing-checkout--purchase)). "
+        f"Test {HINTS.get(o['segment_type'], 'a simpler checkout')}.",
+        f"**A/B test the product page, where the funnel leaks most** (findings 1 and 5). Only "
+        f"{pct(ab['baseline_rate'])} of sessions go from `{ab['from_step']}` to "
+        f"`{ab['to_step']}`. Start with the {ctx['flagged']} high-view, low-add-to-cart items "
+        "(price display, imagery, size/stock messaging): bringing them to the comparable-item "
+        f"median add-to-cart rate ({pct(ctx['median_atc'])}) would add about "
+        f"{ctx['gap_atc']:,.0f} more item add-to-carts (item–session pairs). "
+        "A site-wide test needs "
+        f"{ab['n_per_arm']:,} sessions per arm to detect a {ab['mde_rel']:.0%} relative lift "
+        f"(about {ab['days_needed_50_50']} days at observed traffic; "
+        "[design](docs/INTERVIEW-NOTES.md#ab-test-design)).",
+        f"**Build a second-purchase programme** (finding 7: {pct(ctx['repeat'])} repeat rate). "
         f"Target the {n_young:,} purchasers in {' and '.join(young) or 'recent segments'} with "
         f"post-purchase recommendations. Scenario: if {share:.0%} of them placed one more order "
         f"at the current AOV ({usd(aov, 2)}), that is {usd(n_young * share * aov)}.",
@@ -188,15 +233,16 @@ def stats_block(st: dict) -> list[str]:
         "| Question | Test | Result |",
         "|---|---|---|",
         f"| Desktop vs mobile conversion | Two-proportion z | {pp(d['diff'])} "
-        f"(CI {pp(d['ci_low'])} to {pp(d['ci_high'])}), p = {d['p_value']:.1g} |",
+        f"(CI {pp(d['ci_low'])} to {pp(d['ci_high'])}), p {fmt_p_inline(d['p_value'])} |",
         f"| Returning vs new conversion | Two-proportion z | {pp(u['diff'])} "
-        f"(CI {pp(u['ci_low'])} to {pp(u['ci_high'])}), p = {u['p_value']:.1g} |",
+        f"(CI {pp(u['ci_low'])} to {pp(u['ci_high'])}), p {fmt_p_inline(u['p_value'])} |",
         f"| Conversion across channels | χ² + Holm pairwise | χ² = {c['chi2']:,.0f}, "
-        f"p = {c['p_value']:.1g}, V = {c['cramers_v']:.3f}; "
+        f"p {fmt_p_inline(c['p_value'])}, V = {c['cramers_v']:.3f}; "
         f"{sum(p['significant_holm'] for p in c['pairwise'])}/{len(c['pairwise'])} pairs "
         "significant |",
         f"| AOV desktop vs mobile | Bootstrap CI + Mann-Whitney | diff {usd(bs['diff'], 2)} "
-        f"(CI {usd(bs['ci_low'], 2)} to {usd(bs['ci_high'], 2)}); MW p = {mw['p_value']:.2g} |",
+        f"(CI {usd(bs['ci_low'], 2)} to {usd(bs['ci_high'], 2)}); "
+        f"MW p {fmt_p_inline(mw['p_value'])} |",
         "",
         simpson + " Full write-up: [reports/stats.md](reports/stats.md).",
     ]
@@ -223,7 +269,7 @@ def limitations_block(profile: dict | None) -> list[str]:
         f"- **Unsessioned events.** {pct(no_sess, 2)} of events have no `ga_session_id` and are "
         "left out of session-based analysis.",
         f"- **Short window.** {days} days (Nov 2020–Jan 2021), dominated by the holiday season; "
-        f"the oldest cohort is observed for {max_weeks} weeks after its first and recent "
+        f"the oldest cohort is observed for {max_weeks} weeks after its first week, recent "
         "cohorts for far fewer.",
         "- **Observational.** No result here shows causation; segments differ in many ways at "
         "once. Session-level tests treat sessions as independent although users repeat.",
