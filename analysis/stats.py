@@ -240,8 +240,20 @@ def pp(x: float, d: int = 2) -> str:
     return f"{x * 100:+.{d}f} pp"
 
 
+def fmt_p(p: float) -> str:
+    """Readable p-value: never prints 0, keeps precision near alpha."""
+    if p < 1e-16:
+        return "< 1e-16"
+    if p < 0.001:
+        return f"{p:.1e}"
+    return f"{p:.3f}"
+
+
 def sig(p: float) -> str:
-    return "statistically significant" if p < ALPHA else "not statistically significant"
+    if p < ALPHA:
+        return ("statistically significant, but only just" if p > 0.01
+                else "statistically significant")
+    return "not statistically significant"
 
 
 def load(name: str) -> pd.DataFrame:
@@ -327,7 +339,7 @@ def two_prop_section(title: str, r: dict, h1_desc: str) -> list[str]:
         f"{b} {r['n2']:,} sessions ({r['x2']:,} with a purchase).",
         f"- **Result:** {a} {pct(r['p1'])} vs {b} {pct(r['p2'])}; difference "
         f"{pp(r['diff'])} (95% CI {pp(r['ci_low'])} to {pp(r['ci_high'])}); relative lift "
-        f"{r['relative_lift']:+.1%}; z = {r['z']:.2f}, p = {r['p_value']:.2g}; Cohen's h = "
+        f"{r['relative_lift']:+.1%}; z = {r['z']:.2f}, p = {fmt_p(r['p_value'])}; Cohen's h = "
         f"{r['cohens_h']:.3f}.",
         f"- **Plain English:** {a} sessions converted {direction} than {b} sessions "
         f"({sig(r['p_value'])}); the relative gap is {practical(r['relative_lift'])} "
@@ -368,7 +380,7 @@ def render_markdown(r: dict) -> str:
         f"- **Assumptions:** independent sessions (approximate, as above); expected count ≥ 5 in "
         f"every cell (smallest = {c['min_expected_count']:,.1f}). Groups too small for that were "
         f"dropped: {', '.join(r['channel_dropped_groups']) or 'none'}.",
-        f"- **Result:** χ² = {c['chi2']:,.1f}, df = {c['dof']}, p = {c['p_value']:.2g}, "
+        f"- **Result:** χ² = {c['chi2']:,.1f}, df = {c['dof']}, p = {fmt_p(c['p_value'])}, "
         f"n = {c['n']:,} sessions; Cramér's V = {c['cramers_v']:.3f} (effect size; below 0.1 is "
         "conventionally small).",
         "",
@@ -389,7 +401,7 @@ def render_markdown(r: dict) -> str:
     for p in sorted(c["pairwise"], key=lambda p: p["p_holm"]):
         L.append(
             f"| {p['a']} | {p['b']} | {pct(p['p1'])} | {pct(p['p2'])} | {pp(p['diff'])} | "
-            f"{p['relative_lift']:+.1%} | {p['p_holm']:.2g} | "
+            f"{p['relative_lift']:+.1%} | {fmt_p(p['p_holm'])} | "
             f"{'yes' if p['significant_holm'] else 'no'} |"
         )
     n_sig = sum(p["significant_holm"] for p in c["pairwise"])
@@ -418,7 +430,7 @@ def render_markdown(r: dict) -> str:
         f"- **Bootstrap ({bs['n_boot']:,} resamples, seed {bs['seed']}):** mean desktop "
         f"${bs['mean_a']:,.2f} vs mobile ${bs['mean_b']:,.2f}; difference "
         f"${bs['diff']:+,.2f} (95% CI ${bs['ci_low']:+,.2f} to ${bs['ci_high']:+,.2f}).",
-        f"- **Mann-Whitney:** U = {mw['u']:,.0f}, p = {mw['p_value']:.2g}; medians "
+        f"- **Mann-Whitney:** U = {mw['u']:,.0f}, p = {fmt_p(mw['p_value'])}; medians "
         f"${mw['median_a']:,.2f} vs ${mw['median_b']:,.2f}; rank-biserial r = "
         f"{mw['rank_biserial']:+.3f}.",
         f"- **Plain English:** the CI for the mean difference "
@@ -456,12 +468,21 @@ def render_markdown(r: dict) -> str:
             f"{ex['stratify_by']} is held fixed. Per-stratum differences:",
         ]
     else:
+        change = abs(ex["overall_diff"] - ex["adjusted_diff_mh"]) / abs(ex["overall_diff"])
+        verdict = (
+            "Even this largest adjustment moves the gap by only "
+            f"{change:.1%} of its size, so the mix of these variables is not what drives the "
+            "raw differences (confounders that were not measured still could)."
+            if change < 0.05 else
+            f"Adjusting changes the gap by {change:.1%} of its size, so part of the raw gap is "
+            "associated with the mix of that variable."
+        )
         L += [
             "**No sign reversal was found in this data**, so no Simpson's-paradox example is "
             "claimed. The comparison whose gap changed most after adjustment is "
             f"{ex['compare']} stratified by {ex['stratify_by']}: raw "
-            f"{pp(ex['overall_diff'], 3)} vs adjusted {pp(ex['adjusted_diff_mh'], 3)}. Part of "
-            "the raw gap is associated with the mix of that variable. Per-stratum differences:",
+            f"{pp(ex['overall_diff'], 3)} vs adjusted {pp(ex['adjusted_diff_mh'], 3)}. "
+            f"{verdict} Per-stratum differences:",
         ]
     L += [""]
     for k, v in ex["strata_diffs"].items():
