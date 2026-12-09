@@ -1,0 +1,250 @@
+version: 2
+models:
+- name: mart_sessions
+  description: One row per session; feeds the dashboard's Overview, Funnel, Channels and Time views.
+  columns:
+  - name: session_key
+    data_tests:
+    - unique
+    - not_null
+  - name: session_date
+    data_tests:
+    - not_null
+  - name: channel_group
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - Obfuscated
+          - Unknown (NULL)
+          - Direct
+          - Organic Search
+          - Paid Search
+          - Referral
+          - Email
+          - Display
+          - Other
+  - name: user_type
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - New
+          - Returning
+          - Unknown
+  - name: max_step_reached
+    data_tests:
+    - not_null
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 7
+  - name: revenue_usd
+    data_tests:
+    - not_null
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 1000000
+- name: mart_kpi_summary
+  columns:
+  - name: sessions
+    data_tests:
+    - not_null
+- name: mart_daily_kpis
+  columns:
+  - name: session_date
+    data_tests:
+    - unique
+    - not_null
+- name: mart_funnel_session
+  description: Closed session-level funnel.
+  columns:
+  - name: step_number
+    data_tests:
+    - unique
+    - not_null
+  - name: step_name
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - session_start
+          - view_item
+          - add_to_cart
+          - begin_checkout
+          - add_shipping_info
+          - add_payment_info
+          - purchase
+  - name: entities_reached
+    data_tests:
+    - not_null
+    - non_increasing:
+        arguments:
+          order_by: step_number
+- name: mart_funnel_user
+  description: Closed user-level funnel.
+  columns:
+  - name: step_number
+    data_tests:
+    - unique
+    - not_null
+  - name: entities_reached
+    data_tests:
+    - not_null
+    - non_increasing:
+        arguments:
+          order_by: step_number
+- name: mart_funnel_by_segment
+  columns:
+  - name: segment_type
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - device_category
+          - channel_group
+          - country_group
+          - user_type
+  - name: sessions_reached
+    data_tests:
+    - non_increasing:
+        arguments:
+          order_by: step_number
+          partition_by: segment_type, segment_value
+- name: mart_orders
+  columns:
+  - name: order_key
+    data_tests:
+    - unique
+    - not_null
+  - name: session_key
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('mart_sessions')
+          field: session_key
+- name: mart_channel_device
+  columns:
+  - name: session_conversion_rate
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 1
+- name: mart_time_patterns
+  columns:
+  - name: session_hour_utc
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 23
+- name: mart_season
+  columns:
+  - name: season_period
+    data_tests:
+    - unique
+    - not_null
+- name: mart_landing_pages
+  columns:
+  - name: landing_page_path
+    data_tests:
+    - unique
+    - not_null
+- name: mart_item_performance
+  columns:
+  - name: item_key
+    data_tests:
+    - unique
+    - not_null
+  - name: add_to_cart_rate
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 1
+        config:
+          severity: warn
+- name: mart_category_performance
+  columns:
+  - name: item_category
+    data_tests:
+    - unique
+    - not_null
+- name: mart_cohort_retention
+  columns:
+  - name: retention_rate
+    data_tests:
+    - not_null
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 1
+  - name: weeks_since_first_visit
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 13
+- name: mart_repeat_purchase
+  columns:
+  - name: purchasers
+    data_tests:
+    - not_null
+- name: mart_rfm_customers
+  columns:
+  - name: user_pseudo_id
+    data_tests:
+    - unique
+    - not_null
+  - name: r_score
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 1
+          max_value: 5
+  - name: f_score
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 1
+          max_value: 5
+  - name: m_score
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 1
+          max_value: 5
+  - name: segment
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('rfm_segment_actions')
+          field: segment
+- name: mart_rfm_segments
+  columns:
+  - name: segment
+    data_tests:
+    - unique
+    - not_null
+- name: mart_event_names
+  columns:
+  - name: event_name
+    data_tests:
+    - unique
+    - not_null
+- name: mart_data_quality
+  columns:
+  - name: field
+    data_tests:
+    - unique
+    - not_null
+  - name: unusable_share
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 1

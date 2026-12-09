@@ -1,0 +1,9 @@
+segment,description,action
+Champions,"Bought recently and more often than most purchasers","Reward and retain: early access to new merch drops, referral asks, no discounts needed"
+Loyal Customers,"Above-median recency and frequency","Upsell bundles and higher-value categories; invite to a loyalty programme"
+Potential Loyalists,"Recent purchasers with low frequency so far","Second-purchase nudge within 2-3 weeks: personalised recommendations, free-shipping threshold"
+New Customers,"Most recent purchasers with a single order","Onboarding emails, care/size guides, cross-sell complementary items"
+About to Sleep,"Middling recency, low frequency","Time-limited reactivation offer before they lapse"
+At Risk,"Used to buy more often but not recently","Win-back campaign with personalised picks; ask for feedback on why they stopped"
+Can't Lose Them,"Historically frequent buyers who have gone quiet","High-touch win-back: strongest offer, survey, priority support"
+Hibernating,"Low recency and low frequency","Low-cost channels only (newsletter); suppress from paid retargeting to save budget"
