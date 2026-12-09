@@ -7,7 +7,6 @@ from pathlib import Path
 
 import pandas as pd
 import plotly.express as px
-import plotly.graph_objects as go
 import streamlit as st
 
 from app import theme as T
@@ -45,7 +44,9 @@ def _bar(df, x, y, color_col=None, cmap=None, title="", fmt=".1%", orientation="
     fig.update_layout(showlegend=False)
     if orientation == "h":
         fig.update_yaxes(categoryorder="total ascending", title=None)
-        fig.update_xaxes(tickformat=fmt, title=None)
+        top = float(df[x].max()) if len(df) else 1.0
+        # 18% headroom so the outside value labels are never clipped.
+        fig.update_xaxes(tickformat=fmt, title=None, range=[0, top * 1.18])
     return T.style(fig, height)
 
 
@@ -126,14 +127,37 @@ def page_funnel(f: Filters) -> None:
         st.warning("No sessions match the filters.")
         return
     fc = funnel_counts(s, steps)
-    fig = go.Figure(go.Funnel(
-        y=fc["step_name"], x=fc["sessions"], textinfo="value+percent initial+percent previous",
-        marker=dict(color=T.SERIES[0]), connector=dict(fillcolor="#eef5fe"),
-    ))
-    fig.update_layout(title="Sessions reaching each step")
-    st.plotly_chart(T.style(fig, 420), width="stretch")
-
     worst = fc.iloc[1:].sort_values("pct_of_previous").iloc[0]
+    cont = fc.iloc[1:].copy()
+    cont["transition"] = [f"{a} → {b}" for a, b in
+                          zip(fc["step_name"].iloc[:-1], fc["step_name"].iloc[1:], strict=True)]
+    cont["kind"] = (cont["step_name"] == worst["step_name"]).map(
+        {True: "Biggest drop-off", False: "Other steps"})
+    left, right = st.columns([1, 1])
+    fig = px.bar(
+        cont, x="pct_of_previous", y="transition", orientation="h", color="kind",
+        color_discrete_map={"Biggest drop-off": T.SERIES[1], "Other steps": T.SERIES[0]},
+        text=cont["pct_of_previous"].map(lambda v: f"{v:.1%}"),
+        title="Share of sessions that continue to the next step",
+        hover_data={"sessions": ":,", "kind": False},
+    )
+    fig.update_traces(textposition="outside", cliponaxis=False, marker_cornerradius=4)
+    fig.update_yaxes(categoryorder="array", categoryarray=list(cont["transition"])[::-1],
+                     title=None)
+    fig.update_xaxes(tickformat=".0%", range=[0, 1.08], title=None)
+    fig.update_layout(legend=dict(orientation="h", yanchor="top", y=-0.08, x=0, title=None))
+    left.plotly_chart(T.style(fig, 380), width="stretch")
+    right.markdown("**Sessions reaching each step**")
+    right.dataframe(
+        fc.rename(columns={"step_name": "step", "pct_of_start": "of session_start",
+                           "pct_of_previous": "of previous step"})
+        [["step", "sessions", "of session_start", "of previous step"]],
+        hide_index=True, width="stretch",
+        column_config={
+            "sessions": st.column_config.NumberColumn(format="localized"),
+            "of session_start": st.column_config.NumberColumn(format="percent"),
+            "of previous step": st.column_config.NumberColumn(format="percent"),
+        })
     st.info(f"Biggest step drop-off in this selection: **{worst['step_name']}** keeps "
             f"{T.pct(worst['pct_of_previous'], 1)} of sessions from the previous step.")
 
@@ -162,7 +186,7 @@ def page_funnel(f: Filters) -> None:
     st.caption("Segments with fewer than 500 sessions are hidden. Rates are observational.")
 
     st.subheader("User-level funnel (whole window)")
-    u = load("mart_funnel_user")
+    u = load("mart_funnel_user").sort_values("step_number")
     _note_unfiltered("The user-level funnel")
     fig = _bar(u, "pct_of_step_1", "step_name", fmt=".1%",
                title="Share of users reaching each step (in order, across sessions)")
@@ -354,13 +378,22 @@ def _stats() -> dict:
     return run_all()
 
 
+def _peq(p: float) -> str:
+    """'= 0.050' or '< 1e-16', to follow a bare 'p'."""
+    from analysis.stats import fmt_p
+
+    f = fmt_p(p)
+    return f if f.startswith("<") else f"= {f}"
+
+
 def page_stats(_: Filters) -> None:
     st.header("Experiments and stats")
     st.warning("These are **observational** comparisons, not experiments: no one was randomly "
                "assigned to a device or channel. Differences are *associated with* a segment; "
                "other variables (traffic mix, intent, country, season) may explain them.")
-    _note_unfiltered("Every test here runs on the full window and")
+    st.caption("Every test runs on the full window and ignores the sidebar filters.")
     r = _stats()
+    from analysis.stats import sig
 
     def two_prop(title: str, x: dict) -> None:
         st.subheader(title)
@@ -371,11 +404,10 @@ def page_stats(_: Filters) -> None:
         c[2].metric("Difference", f"{x['diff'] * 100:+.2f} pp", border=True,
                     help=f"95% CI {x['ci_low'] * 100:+.2f} to {x['ci_high'] * 100:+.2f} pp")
         c[3].metric("Relative lift", f"{x['relative_lift']:+.1%}", border=True)
-        verdict = "is" if x["p_value"] < r["alpha"] else "is not"
         st.write(
-            f"{a} sessions converted at {T.pct(x['p1'])} vs {T.pct(x['p2'])} for {b} "
-            f"(n = {x['n1']:,} vs {x['n2']:,}). The gap {verdict} statistically significant "
-            f"(two-proportion z-test, p = {x['p_value']:.2g}); the 95% CI for the difference is "
+            f"{a.capitalize()} sessions converted at {T.pct(x['p1'])} vs {T.pct(x['p2'])} for {b} "
+            f"(n = {x['n1']:,} vs {x['n2']:,}). The gap is {sig(x['p_value'])} "
+            f"(two-proportion z-test, p {_peq(x['p_value'])}); the 95% CI for the difference is "
             f"{x['ci_low'] * 100:+.2f} to {x['ci_high'] * 100:+.2f} percentage points."
         )
 
@@ -390,8 +422,8 @@ def page_stats(_: Filters) -> None:
                          fmt=".2%", title="Session conversion by channel group"),
                     width="stretch")
     n_sig = sum(p["significant_holm"] for p in c["pairwise"])
-    st.write(f"Chi-square test: χ² = {c['chi2']:,.1f} (df = {c['dof']}), p = "
-             f"{c['p_value']:.2g}, Cramér's V = {c['cramers_v']:.3f}. After Holm correction, "
+    st.write(f"Chi-square test: χ² = {c['chi2']:,.1f} (df = {c['dof']}), p "
+             f"{_peq(c['p_value'])}, Cramér's V = {c['cramers_v']:.3f}. After Holm correction, "
              f"{n_sig} of {len(c['pairwise'])} channel pairs differ significantly.")
 
     st.subheader("Average order value: desktop vs mobile")
@@ -400,7 +432,7 @@ def page_stats(_: Filters) -> None:
     st.write(f"Mean order value: desktop {T.usd(bs['mean_a'], 2)} vs mobile "
              f"{T.usd(bs['mean_b'], 2)}. Bootstrap 95% CI for the difference: "
              f"{T.usd(bs['ci_low'], 2)} to {T.usd(bs['ci_high'], 2)} (it {excl} zero). "
-             f"Mann-Whitney p = {mw['p_value']:.2g} (medians {T.usd(mw['median_a'], 2)} vs "
+             f"Mann-Whitney p {_peq(mw['p_value'])} (medians {T.usd(mw['median_a'], 2)} vs "
              f"{T.usd(mw['median_b'], 2)}).")
 
     st.subheader("Does a comparison change once we control for another variable?")
@@ -420,9 +452,11 @@ def page_stats(_: Filters) -> None:
                  hide_index=True, width="stretch")
 
     st.subheader("Opportunity sizing: checkout → purchase")
-    o = r["opportunity"]["device_category"]
+    # Same rule as the README: the segmentation whose worst segment has the largest upside.
+    o = max(r["opportunity"].values(), key=lambda v: v["upside_worst_to_best_usd"])
     st.write(
-        f"Checkout-to-purchase rate ranges from {T.pct(o['rates'][o['worst_segment']])} "
+        f"By {o['segment_type'].replace('_', ' ')}, checkout-to-purchase rate ranges from "
+        f"{T.pct(o['rates'][o['worst_segment']])} "
         f"({o['worst_segment']}) to {T.pct(o['rates'][o['best_segment']])} "
         f"({o['best_segment']}), a gap of X = {o['x'] * 100:.2f} pp. "
         f"Extra revenue = checkout sessions × X × AOV. If only {o['worst_segment']} closed the "
