@@ -1,0 +1,8 @@
+# Runtime deps for the Streamlit dashboard (Streamlit Community Cloud installs this file).
+streamlit>=1.45,<2
+pandas>=2.2,<4
+pyarrow>=17
+plotly>=6,<8
+numpy>=1.26
+scipy>=1.13
+statsmodels>=0.14

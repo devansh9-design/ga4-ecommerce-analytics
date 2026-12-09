@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# dbt
+target/
+dbt_packages/
+logs/dbt.log
+logs/*.log
+
+# Credentials: never commit
+*.json.key
+*credentials*.json
+service-account*.json
+application_default_credentials.json
+.env
+.streamlit/secrets.toml
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.user.yml

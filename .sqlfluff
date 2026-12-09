@@ -1,0 +1,33 @@
+[sqlfluff]
+dialect = bigquery
+templater = jinja
+max_line_length = 100
+# Rules that fight dbt/Jinja style or BigQuery idioms used deliberately here.
+exclude_rules = ST06, AM04, ST05, RF04, AL09
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = True
+load_macros_from_path = macros
+
+[sqlfluff:templater:jinja:context]
+start_suffix = 20201101
+end_suffix = 20210131
+
+[sqlfluff:indentation]
+tab_space_size = 4
+allow_implicit_indents = True
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.literals]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.types]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:references.keywords]
+ignore_words = events, items, rate, sessions, users, orders, action, description, segment
