@@ -20,11 +20,28 @@ def compiled_sql(name: str) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def to_py(v):
+    """BigQuery/pandas scalar -> plain Python (int, float, str or None) for JSON and maths."""
+    import numbers
+
+    import pandas as pd
+
+    if v is None or (not isinstance(v, str) and pd.isna(v)):
+        return None
+    if isinstance(v, numbers.Integral):
+        return int(v)
+    if isinstance(v, numbers.Real):
+        return float(v)
+    return str(v)
+
+
 def pct(n, d) -> str:
     return f"{n / d:.2%}" if d else "n/a"
 
 
 def fmt(x) -> str:
+    if isinstance(x, float) and x.is_integer() and abs(x) < 1e15:
+        x = int(x)
     if isinstance(x, float):
         return f"{x:,.2f}"
     if isinstance(x, int):
@@ -43,8 +60,7 @@ def main() -> None:
     out: dict = {}
     for name in ANALYSES:
         df = run_query(compiled_sql(name), f"analysis:{name}", client)
-        out[name] = {k: (v.item() if hasattr(v, "item") else str(v))
-                     for k, v in df.iloc[0].to_dict().items()}
+        out[name] = {k: to_py(v) for k, v in df.iloc[0].to_dict().items()}
     events = read_table("mart_event_names", client).sort_values("events", ascending=False)
     dq = read_table("mart_data_quality", client)
     out["event_names"] = events.to_dict(orient="records")
@@ -148,8 +164,16 @@ def main() -> None:
         "by sessions are kept and the rest become `All other countries`.",
         "- **Item placeholders** are kept as their own item/category rows and flagged "
         "(`is_placeholder_item`, `is_placeholder_category`).",
-        "- **Purchases**: revenue is summed over purchase events; order counts are purchase "
-        "events, and RFM frequency uses distinct purchase sessions to resist duplicates.",
+        "- **Duplicate purchases**: a purchase event with the same session + `transaction_id` "
+        "(or, for placeholder ids, the same session + timestamp) is one order logged twice; "
+        "only the first is kept (`order_dedup_key` macro). Orders and revenue everywhere "
+        "downstream use the de-duplicated `int_orders`, and item-level purchase rows are "
+        "de-duplicated the same way. The same id used by different users is kept as separate "
+        f"orders. Effect: {fmt(p['purchase_events'])} purchase events → "
+        f"{fmt(p['orders_after_dedup'])} orders; revenue "
+        f"{fmt(p['revenue_usd_all_purchase_events'])}"
+        f" → {fmt(p['revenue_usd_after_dedup'])} USD.",
+        "- **Zero-revenue purchases** are kept as orders but excluded from the AOV tests.",
         "- Note: `traffic_source.*` in the GA4 export is the user's **first-touch** acquisition "
         "source, not the session's source.",
         "",
