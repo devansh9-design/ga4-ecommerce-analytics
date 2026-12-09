@@ -26,4 +26,6 @@ select
     (select countif(n > 1) from per_tx) as transaction_ids_seen_more_than_once,
     (select countif(purchase_revenue_in_usd is null) from p) as purchase_events_null_revenue,
     (select countif(purchase_revenue_in_usd = 0) from p) as purchase_events_zero_revenue,
-    (select sum(purchase_revenue_in_usd) from p) as revenue_usd_all_purchase_events
+    (select sum(purchase_revenue_in_usd) from p) as revenue_usd_all_purchase_events,
+    (select count(*) from {{ ref('int_orders') }}) as orders_after_dedup,
+    (select sum(revenue_usd) from {{ ref('int_orders') }}) as revenue_usd_after_dedup

@@ -4,6 +4,14 @@ with item_events as (
         * except (item_category)
     from {{ ref('stg_ga4__event_items') }}
     where session_key is not null
+    -- Drop item rows that belong to a duplicated purchase event (same rule as int_orders).
+    qualify
+        event_name != 'purchase'
+        or row_number() over (
+            partition by
+                {{ order_dedup_key('session_key', 'transaction_id', 'event_ts') }}, item_position
+            order by event_ts
+        ) = 1
 )
 
 select

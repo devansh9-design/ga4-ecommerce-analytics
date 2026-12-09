@@ -10,6 +10,7 @@ select
         null,
         concat(ev.user_pseudo_id, '-', cast(ev.ga_session_id as string))
     ) as session_key,
+    ev.transaction_id,
     it.item_id,
     it.item_name,
     it.item_category,

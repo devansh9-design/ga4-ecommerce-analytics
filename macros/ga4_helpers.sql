@@ -124,3 +124,14 @@ left join step_{{ loop.index }} on entities.entity_id = step_{{ loop.index }}.en
     from {{ relation }}
     where {{ where }}
 {%- endmacro %}
+
+{#- Key that identifies one real order. A purchase tag that fired twice produces two purchase
+    events with the same session + transaction_id (or, for placeholder ids, the same session +
+    timestamp); both map to one key. Different users sharing an id stay separate orders. -#}
+{% macro order_dedup_key(session_key, transaction_id, event_ts) -%}
+    if(
+        {{ is_placeholder(transaction_id) }},
+        concat({{ session_key }}, '|ts|', cast({{ event_ts }} as string)),
+        concat({{ session_key }}, '|tx|', {{ transaction_id }})
+    )
+{%- endmacro %}
