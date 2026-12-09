@@ -1,0 +1,5 @@
+stone_size,treatment,successes,trials
+small,A,81,87
+small,B,234,270
+large,A,192,263
+large,B,55,80

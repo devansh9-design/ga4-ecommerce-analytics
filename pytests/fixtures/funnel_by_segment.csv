@@ -1,0 +1,10 @@
+segment_type,segment_value,step_number,step_name,sessions_reached
+device_category,desktop,1,session_start,1000
+device_category,desktop,4,begin_checkout,200
+device_category,desktop,7,purchase,100
+device_category,mobile,1,session_start,800
+device_category,mobile,4,begin_checkout,150
+device_category,mobile,7,purchase,45
+device_category,tablet,1,session_start,50
+device_category,tablet,4,begin_checkout,20
+device_category,tablet,7,purchase,19
