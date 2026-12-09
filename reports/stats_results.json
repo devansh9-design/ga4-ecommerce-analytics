@@ -1,0 +1,664 @@
+{
+  "alpha": 0.05,
+  "practical_rel_diff": 0.1,
+  "device": {
+    "label_a": "desktop",
+    "label_b": "mobile",
+    "x1": 2749,
+    "n1": 208942,
+    "x2": 1995,
+    "n2": 143185,
+    "p1": 0.013156761206459209,
+    "p2": 0.013933023710584209,
+    "diff": -0.0007762625041250002,
+    "ci_low": -0.0015555597508281741,
+    "ci_high": 3.0347425781736053e-06,
+    "relative_lift": -0.055713857971497825,
+    "z": -1.9626519359937957,
+    "p_value": 0.04968663153960328,
+    "cohens_h": -0.0067162422947668055,
+    "min_expected_count": 1929.047303955675
+  },
+  "user_type": {
+    "label_a": "Returning",
+    "label_b": "New",
+    "x1": 3068,
+    "n1": 98891,
+    "x2": 1780,
+    "n2": 261238,
+    "p1": 0.03102405678979887,
+    "p2": 0.0068137101034305885,
+    "diff": 0.024210346686368282,
+    "ci_low": 0.023084618157045652,
+    "ci_high": 0.025336075215690913,
+    "relative_lift": 3.5531812065468973,
+    "z": 56.26772011546868,
+    "p_value": 0.0,
+    "cohens_h": 0.18884188505759555,
+    "min_expected_count": 1331.2551002557418
+  },
+  "channel_dropped_groups": [],
+  "channel": {
+    "chi2": 184.7199386347299,
+    "dof": 4,
+    "p_value": 7.223300408388154e-39,
+    "cramers_v": 0.02264789486375199,
+    "n": 360129,
+    "min_expected_count": 210.23359962680038,
+    "pairwise": [
+      {
+        "a": "Direct",
+        "b": "Obfuscated",
+        "x1": 1079,
+        "n1": 83459,
+        "x2": 1781,
+        "n2": 119526,
+        "p1": 0.012928503816245102,
+        "p2": 0.014900523735421582,
+        "diff": -0.00197201991917648,
+        "ci_low": -0.003001162668314728,
+        "ci_high": -0.0009428771700382319,
+        "relative_lift": -0.13234567819173945,
+        "z": -3.7091753304941184,
+        "p_value": 0.00020793540527737963,
+        "cohens_h": -0.016845759448109898,
+        "min_expected_count": 1175.9131955563219,
+        "p_holm": 0.0008314315533819406,
+        "significant_holm": true
+      },
+      {
+        "a": "Direct",
+        "b": "Organic Search",
+        "x1": 1079,
+        "n1": 83459,
+        "x2": 1250,
+        "n2": 112678,
+        "p1": 0.012928503816245102,
+        "p2": 0.011093558636113526,
+        "diff": 0.0018349451801315756,
+        "ci_low": 0.0008544397372833537,
+        "ci_high": 0.0028154506229797977,
+        "relative_lift": 0.16540636240549256,
+        "z": 3.7092697453446166,
+        "p_value": 0.00020785788834548516,
+        "cohens_h": 0.016856671438190113,
+        "min_expected_count": 991.0216379367483,
+        "p_holm": 0.0008314315533819406,
+        "significant_holm": true
+      },
+      {
+        "a": "Direct",
+        "b": "Paid Search",
+        "x1": 1079,
+        "n1": 83459,
+        "x2": 153,
+        "n2": 15617,
+        "p1": 0.012928503816245102,
+        "p2": 0.009797016072228982,
+        "diff": 0.00313148774401612,
+        "ci_low": 0.001407064729989858,
+        "ci_high": 0.004855910758042382,
+        "relative_lift": 0.31963688953137087,
+        "z": 3.2411407314430565,
+        "p_value": 0.0011905239437032464,
+        "cohens_h": 0.029615612648030698,
+        "min_expected_count": 194.19580927772617,
+        "p_holm": 0.0023810478874064928,
+        "significant_holm": true
+      },
+      {
+        "a": "Direct",
+        "b": "Referral",
+        "x1": 1079,
+        "n1": 83459,
+        "x2": 585,
+        "n2": 28849,
+        "p1": 0.012928503816245102,
+        "p2": 0.020277999237408577,
+        "diff": -0.007349495421163475,
+        "ci_low": -0.009147492463795742,
+        "ci_high": -0.0055514983785312074,
+        "relative_lift": -0.3624369118036668,
+        "z": -8.906852197018978,
+        "p_value": 5.250197902461561e-19,
+        "cohens_h": -0.05787306938675674,
+        "min_expected_count": 427.4382590732628,
+        "p_holm": 4.725178112215405e-18,
+        "significant_holm": true
+      },
+      {
+        "a": "Obfuscated",
+        "b": "Organic Search",
+        "x1": 1781,
+        "n1": 119526,
+        "x2": 1250,
+        "n2": 112678,
+        "p1": 0.014900523735421582,
+        "p2": 0.011093558636113526,
+        "diff": 0.0038069650993080555,
+        "ci_low": 0.0028873109529432566,
+        "ci_high": 0.004726619245672855,
+        "relative_lift": 0.3431689707678665,
+        "z": 8.077738848764866,
+        "p_value": 6.597871293436209e-16,
+        "cohens_h": 0.03370243088630001,
+        "min_expected_count": 1470.805920655975,
+        "p_holm": 4.618509905405346e-15,
+        "significant_holm": true
+      },
+      {
+        "a": "Obfuscated",
+        "b": "Paid Search",
+        "x1": 1781,
+        "n1": 119526,
+        "x2": 153,
+        "n2": 15617,
+        "p1": 0.014900523735421582,
+        "p2": 0.009797016072228982,
+        "diff": 0.0051035076631926,
+        "ci_low": 0.0034129433914849554,
+        "ci_high": 0.0067940719349002445,
+        "relative_lift": 0.5209247004972473,
+        "z": 5.05010639797,
+        "p_value": 4.4156405088018954e-07,
+        "cohens_h": 0.046461372096140596,
+        "min_expected_count": 223.49125000924948,
+        "p_holm": 2.2078202544009475e-06,
+        "significant_holm": true
+      },
+      {
+        "a": "Obfuscated",
+        "b": "Referral",
+        "x1": 1781,
+        "n1": 119526,
+        "x2": 585,
+        "n2": 28849,
+        "p1": 0.014900523735421582,
+        "p2": 0.020277999237408577,
+        "diff": -0.005377475501986995,
+        "ci_low": -0.007143025328750703,
+        "ci_high": -0.003611925675223287,
+        "relative_lift": -0.2651876765073894,
+        "z": -6.544224627896572,
+        "p_value": 5.98048502039739e-11,
+        "cohens_h": -0.04102730993864684,
+        "min_expected_count": 460.0285358045492,
+        "p_holm": 3.588291012238434e-10,
+        "significant_holm": true
+      },
+      {
+        "a": "Organic Search",
+        "b": "Paid Search",
+        "x1": 1250,
+        "n1": 112678,
+        "x2": 153,
+        "n2": 15617,
+        "p1": 0.011093558636113526,
+        "p2": 0.009797016072228982,
+        "diff": 0.0012965425638845444,
+        "ci_low": -0.0003648615657978018,
+        "ci_high": 0.002957946693566891,
+        "relative_lift": 0.13234055699467273,
+        "z": 1.4600376580891912,
+        "p_value": 0.14427972452771662,
+        "cohens_h": 0.012758941209840585,
+        "min_expected_count": 170.78335866557543,
+        "p_holm": 0.14427972452771662,
+        "significant_holm": false
+      },
+      {
+        "a": "Organic Search",
+        "b": "Referral",
+        "x1": 1250,
+        "n1": 112678,
+        "x2": 585,
+        "n2": 28849,
+        "p1": 0.011093558636113526,
+        "p2": 0.020277999237408577,
+        "diff": -0.00918444060129505,
+        "ci_low": -0.010922089103189642,
+        "ci_high": -0.00744679209940046,
+        "relative_lift": -0.45292637078078785,
+        "z": -12.304203490924213,
+        "p_value": 8.598042408519627e-35,
+        "cohens_h": -0.07472974082494685,
+        "min_expected_count": 374.0481674874759,
+        "p_holm": 8.598042408519627e-34,
+        "significant_holm": true
+      },
+      {
+        "a": "Paid Search",
+        "b": "Referral",
+        "x1": 153,
+        "n1": 15617,
+        "x2": 585,
+        "n2": 28849,
+        "p1": 0.009797016072228982,
+        "p2": 0.020277999237408577,
+        "diff": -0.010480983165179595,
+        "ci_low": -0.012724120727609717,
+        "ci_high": -0.008237845602749472,
+        "relative_lift": -0.5168647578329335,
+        "z": -8.257950097987267,
+        "p_value": 1.481954820236136e-16,
+        "cohens_h": -0.08748868203478743,
+        "min_expected_count": 259.19457563081903,
+        "p_holm": 1.1855638561889088e-15,
+        "significant_holm": true
+      }
+    ],
+    "groups": [
+      {
+        "channel_group": "Direct",
+        "purchases": 1079,
+        "sessions": 83459,
+        "rate": 0.012928503816245102
+      },
+      {
+        "channel_group": "Obfuscated",
+        "purchases": 1781,
+        "sessions": 119526,
+        "rate": 0.014900523735421582
+      },
+      {
+        "channel_group": "Organic Search",
+        "purchases": 1250,
+        "sessions": 112678,
+        "rate": 0.011093558636113526
+      },
+      {
+        "channel_group": "Paid Search",
+        "purchases": 153,
+        "sessions": 15617,
+        "rate": 0.009797016072228982
+      },
+      {
+        "channel_group": "Referral",
+        "purchases": 585,
+        "sessions": 28849,
+        "rate": 0.020277999237408577
+      }
+    ]
+  },
+  "aov_orders_excluded": 450,
+  "aov_bootstrap": {
+    "mean_a": 69.80933852140078,
+    "mean_b": 68.56864702945582,
+    "diff": 1.2406914919449576,
+    "ci_low": -3.5023224316337584,
+    "ci_high": 5.683856895060656,
+    "n_a": 2827,
+    "n_b": 2003,
+    "n_boot": 10000,
+    "seed": 42
+  },
+  "aov_mann_whitney": {
+    "u": 2875827.5,
+    "p_value": 0.35033723847015374,
+    "rank_biserial": 0.01574822061213088,
+    "median_a": 48.0,
+    "median_b": 48.0,
+    "n_a": 2827,
+    "n_b": 2003
+  },
+  "aov_skew": {
+    "desktop": 5.685762154493261,
+    "mobile": 5.73040919835541
+  },
+  "simpson_checks": [
+    {
+      "compare": "device_category: desktop vs mobile",
+      "stratify_by": "channel_group",
+      "overall_diff": -0.0007762625041250002,
+      "adjusted_diff_mh": -0.0007750311806931255,
+      "strata_diffs": {
+        "Direct": -0.00047133902737099033,
+        "Obfuscated": -0.00014103895365073782,
+        "Organic Search": -0.0014862206351568055,
+        "Paid Search": 0.0022722161402621826,
+        "Referral": -0.0031361914850185496
+      },
+      "strata_sizes": {
+        "Direct": 81619,
+        "Obfuscated": 116867,
+        "Organic Search": 110187,
+        "Paid Search": 15255,
+        "Referral": 28199
+      },
+      "share_of_gap_explained": 0.0015862204155572268,
+      "full_reversal": false,
+      "sign_flip_after_adjustment": false
+    },
+    {
+      "compare": "device_category: desktop vs mobile",
+      "stratify_by": "country_group",
+      "overall_diff": -0.0007762625041250002,
+      "adjusted_diff_mh": -0.0007760077338612731,
+      "strata_diffs": {
+        "All other countries": -0.0020622126877584274,
+        "Canada": -0.0007549404527826906,
+        "China": 0.002658296520189103,
+        "France": 0.004615178761030653,
+        "Germany": 0.004068173688591503,
+        "India": -0.0004869940619852773,
+        "Italy": -0.0014157489712790829,
+        "Spain": 0.00016934597835754558,
+        "Taiwan": -0.0046887814570141725,
+        "United Kingdom": -0.0020075345940772076,
+        "United States": -0.0003482789790513179,
+        "Unknown / placeholder": -0.007420321045919989
+      },
+      "strata_sizes": {
+        "All other countries": 87656,
+        "Canada": 26254,
+        "China": 6100,
+        "France": 7021,
+        "Germany": 6252,
+        "India": 32977,
+        "Italy": 4889,
+        "Spain": 6513,
+        "Taiwan": 5932,
+        "United Kingdom": 11035,
+        "United States": 154672,
+        "Unknown / placeholder": 2826
+      },
+      "share_of_gap_explained": 0.0003282011721206235,
+      "full_reversal": false,
+      "sign_flip_after_adjustment": false
+    },
+    {
+      "compare": "device_category: desktop vs mobile",
+      "stratify_by": "user_type",
+      "overall_diff": -0.0007762625041250002,
+      "adjusted_diff_mh": -0.000712558567734309,
+      "strata_diffs": {
+        "New": -0.00048354521128741307,
+        "Returning": -0.001315471045166508
+      },
+      "strata_sizes": {
+        "New": 255365,
+        "Returning": 96762
+      },
+      "share_of_gap_explained": 0.08206494072839199,
+      "full_reversal": false,
+      "sign_flip_after_adjustment": false
+    },
+    {
+      "compare": "device_category: desktop vs mobile",
+      "stratify_by": "season_period",
+      "overall_diff": -0.0007762625041250002,
+      "adjusted_diff_mh": -0.0007798430763927553,
+      "strata_diffs": {
+        "1. November pre-BFCM (Nov 1-26)": -0.0008965480407269431,
+        "2. Black Friday-Cyber Monday (Nov 27-30)": -0.002801353157337143,
+        "3. December": -0.00029664163586814313,
+        "4. January": -0.0009719326914786833
+      },
+      "strata_sizes": {
+        "1. November pre-BFCM (Nov 1-26)": 91151,
+        "2. Black Friday-Cyber Monday (Nov 27-30)": 14870,
+        "3. December": 130372,
+        "4. January": 115734
+      },
+      "share_of_gap_explained": -0.004612579183882026,
+      "full_reversal": false,
+      "sign_flip_after_adjustment": false
+    },
+    {
+      "compare": "user_type: Returning vs New",
+      "stratify_by": "channel_group",
+      "overall_diff": 0.024210346686368282,
+      "adjusted_diff_mh": 0.024128571646819977,
+      "strata_diffs": {
+        "Direct": 0.02281049758449825,
+        "Obfuscated": 0.02480985659012534,
+        "Organic Search": 0.02375512648792813,
+        "Paid Search": 0.028096827215221398,
+        "Referral": 0.02472376331586116
+      },
+      "strata_sizes": {
+        "Direct": 83459,
+        "Obfuscated": 119526,
+        "Organic Search": 112678,
+        "Paid Search": 15617,
+        "Referral": 28849
+      },
+      "share_of_gap_explained": 0.003377689737683487,
+      "full_reversal": false,
+      "sign_flip_after_adjustment": false
+    },
+    {
+      "compare": "user_type: Returning vs New",
+      "stratify_by": "country_group",
+      "overall_diff": 0.024210346686368282,
+      "adjusted_diff_mh": 0.024212718074184462,
+      "strata_diffs": {
+        "All other countries": 0.024576353669950042,
+        "Canada": 0.023631684934654597,
+        "China": 0.025409292695723753,
+        "France": 0.022641727473833657,
+        "Germany": 0.019007333128516102,
+        "India": 0.024224093985086584,
+        "Italy": 0.025311395375218308,
+        "Spain": 0.03490834746353023,
+        "Taiwan": 0.0295713276791295,
+        "United Kingdom": 0.02552539184072119,
+        "United States": 0.02345755375480034,
+        "Unknown / placeholder": 0.029350109920040467
+      },
+      "strata_sizes": {
+        "All other countries": 89637,
+        "Canada": 26824,
+        "China": 6258,
+        "France": 7162,
+        "Germany": 6393,
+        "India": 33769,
+        "Italy": 4998,
+        "Spain": 6667,
+        "Taiwan": 6057,
+        "United Kingdom": 11327,
+        "United States": 158155,
+        "Unknown / placeholder": 2882
+      },
+      "share_of_gap_explained": -9.794935392282156e-05,
+      "full_reversal": false,
+      "sign_flip_after_adjustment": false
+    },
+    {
+      "compare": "user_type: Returning vs New",
+      "stratify_by": "device_category",
+      "overall_diff": 0.024210346686368282,
+      "adjusted_diff_mh": 0.024207872333589203,
+      "strata_diffs": {
+        "desktop": 0.023846965843312147,
+        "mobile": 0.024678891677191242,
+        "tablet": 0.025170156763438933
+      },
+      "strata_sizes": {
+        "desktop": 208942,
+        "mobile": 143185,
+        "tablet": 8002
+      },
+      "share_of_gap_explained": 0.00010220228611890203,
+      "full_reversal": false,
+      "sign_flip_after_adjustment": false
+    },
+    {
+      "compare": "user_type: Returning vs New",
+      "stratify_by": "season_period",
+      "overall_diff": 0.024210346686368282,
+      "adjusted_diff_mh": 0.02411951420078535,
+      "strata_diffs": {
+        "1. November pre-BFCM (Nov 1-26)": 0.01901838529498584,
+        "2. Black Friday-Cyber Monday (Nov 27-30)": 0.02994711356735579,
+        "3. December": 0.031099405258141494,
+        "4. January": 0.01972457128629344
+      },
+      "strata_sizes": {
+        "1. November pre-BFCM (Nov 1-26)": 93201,
+        "2. Black Friday-Cyber Monday (Nov 27-30)": 15200,
+        "3. December": 133351,
+        "4. January": 118377
+      },
+      "share_of_gap_explained": 0.0037518044148486807,
+      "full_reversal": false,
+      "sign_flip_after_adjustment": false
+    }
+  ],
+  "simpson_example": {
+    "compare": "user_type: Returning vs New",
+    "stratify_by": "season_period",
+    "overall_diff": 0.024210346686368282,
+    "adjusted_diff_mh": 0.02411951420078535,
+    "strata_diffs": {
+      "1. November pre-BFCM (Nov 1-26)": 0.01901838529498584,
+      "2. Black Friday-Cyber Monday (Nov 27-30)": 0.02994711356735579,
+      "3. December": 0.031099405258141494,
+      "4. January": 0.01972457128629344
+    },
+    "strata_sizes": {
+      "1. November pre-BFCM (Nov 1-26)": 93201,
+      "2. Black Friday-Cyber Monday (Nov 27-30)": 15200,
+      "3. December": 133351,
+      "4. January": 118377
+    },
+    "share_of_gap_explained": 0.0037518044148486807,
+    "full_reversal": false,
+    "sign_flip_after_adjustment": false
+  },
+  "simpson_reversal_found": false,
+  "opportunity": {
+    "device_category": {
+      "segment_type": "device_category",
+      "min_checkout_sessions": 100,
+      "rates": {
+        "desktop": 0.32963083959490364,
+        "mobile": 0.3396840148698885,
+        "tablet": 0.32142857142857145
+      },
+      "checkout_sessions": {
+        "desktop": 3061,
+        "mobile": 2152,
+        "tablet": 112
+      },
+      "best_segment": "mobile",
+      "worst_segment": "tablet",
+      "x": 0.01825544344131702,
+      "aov_usd": 63.41157855547282,
+      "total_checkout_sessions": 5325,
+      "worst_checkout_sessions": 112,
+      "upside_all_usd": 6164.254537119648,
+      "upside_worst_to_best_usd": 129.65192641453532,
+      "extra_orders_all": 97.21023632501314,
+      "extra_orders_worst_to_best": 2.0446096654275063
+    },
+    "channel_group": {
+      "segment_type": "channel_group",
+      "min_checkout_sessions": 100,
+      "rates": {
+        "Direct": 0.3270951993490643,
+        "Obfuscated": 0.33438155136268344,
+        "Organic Search": 0.3127171646977067,
+        "Paid Search": 0.33516483516483514,
+        "Referral": 0.3968253968253968
+      },
+      "checkout_sessions": {
+        "Direct": 1229,
+        "Obfuscated": 1908,
+        "Organic Search": 1439,
+        "Paid Search": 182,
+        "Referral": 567
+      },
+      "best_segment": "Referral",
+      "worst_segment": "Organic Search",
+      "x": 0.08410823212769009,
+      "aov_usd": 63.41157855547282,
+      "total_checkout_sessions": 5325,
+      "worst_checkout_sessions": 1439,
+      "upside_all_usd": 28400.545468471075,
+      "upside_worst_to_best_usd": 7674.8140711981,
+      "extra_orders_all": 447.8763360799497,
+      "extra_orders_worst_to_best": 121.03174603174604
+    },
+    "country_group": {
+      "segment_type": "country_group",
+      "min_checkout_sessions": 100,
+      "rates": {
+        "All other countries": 0.32027649769585254,
+        "Canada": 0.33796296296296297,
+        "France": 0.42574257425742573,
+        "India": 0.3473684210526316,
+        "Spain": 0.308411214953271,
+        "United Kingdom": 0.3496932515337423,
+        "United States": 0.34289329396878954
+      },
+      "checkout_sessions": {
+        "All other countries": 1302,
+        "Canada": 432,
+        "France": 101,
+        "India": 475,
+        "Spain": 107,
+        "United Kingdom": 163,
+        "United States": 2371
+      },
+      "best_segment": "France",
+      "worst_segment": "Spain",
+      "x": 0.11733135930415473,
+      "aov_usd": 63.41157855547282,
+      "total_checkout_sessions": 4951,
+      "worst_checkout_sessions": 107,
+      "upside_all_usd": 36836.265369009816,
+      "upside_worst_to_best_usd": 796.0978377063321,
+      "extra_orders_all": 580.90755991487,
+      "extra_orders_worst_to_best": 12.554455445544555
+    },
+    "user_type": {
+      "segment_type": "user_type",
+      "min_checkout_sessions": 100,
+      "rates": {
+        "New": 0.264244741873805,
+        "Returning": 0.4003690036900369
+      },
+      "checkout_sessions": {
+        "New": 2615,
+        "Returning": 2710
+      },
+      "best_segment": "Returning",
+      "worst_segment": "New",
+      "x": 0.13612426181623194,
+      "aov_usd": 63.41157855547282,
+      "total_checkout_sessions": 5325,
+      "worst_checkout_sessions": 2615,
+      "upside_all_usd": 45964.62426180507,
+      "upside_worst_to_best_usd": 22572.29905063291,
+      "extra_orders_all": 724.861694171435,
+      "extra_orders_worst_to_best": 355.9649446494465
+    }
+  },
+  "window_days": 92,
+  "ab_design": {
+    "from_step": "view_item",
+    "to_step": "add_to_cart",
+    "baseline_rate": 0.19786352040816327,
+    "eligible_sessions_per_day": 818.0869565217391,
+    "days_needed_50_50": 17,
+    "p1": 0.19786352040816327,
+    "p2": 0.21764987244897963,
+    "mde_rel": 0.1,
+    "alpha": 0.05,
+    "power": 0.8,
+    "n_per_arm": 6599
+  },
+  "kpi": {
+    "users": 270154.0,
+    "sessions": 360129.0,
+    "engaged_sessions": 320096.0,
+    "engagement_rate": 0.8888370556106284,
+    "purchase_sessions": 4848.0,
+    "session_conversion_rate": 0.013461842839649126,
+    "orders": 5372.0,
+    "revenue_usd": 340647.0,
+    "aov_usd": 63.41157855547282,
+    "revenue_per_session_usd": 0.9459027181926476
+  }
+}

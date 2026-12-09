@@ -1,0 +1,81 @@
+{
+  "exported_at_utc": "2026-12-09T13:06:27+00:00",
+  "marts": {
+    "mart_kpi_summary": {
+      "rows": 1,
+      "bytes": 6854
+    },
+    "mart_daily_kpis": {
+      "rows": 92,
+      "bytes": 9084
+    },
+    "mart_sessions": {
+      "rows": 360129,
+      "bytes": 4783367
+    },
+    "mart_funnel_session": {
+      "rows": 7,
+      "bytes": 5924
+    },
+    "mart_funnel_user": {
+      "rows": 7,
+      "bytes": 5904
+    },
+    "mart_funnel_by_segment": {
+      "rows": 154,
+      "bytes": 8535
+    },
+    "mart_orders": {
+      "rows": 5372,
+      "bytes": 20472
+    },
+    "mart_channel_device": {
+      "rows": 35,
+      "bytes": 9439
+    },
+    "mart_time_patterns": {
+      "rows": 168,
+      "bytes": 7993
+    },
+    "mart_season": {
+      "rows": 4,
+      "bytes": 7094
+    },
+    "mart_landing_pages": {
+      "rows": 50,
+      "bytes": 7619
+    },
+    "mart_item_performance": {
+      "rows": 1399,
+      "bytes": 50811
+    },
+    "mart_category_performance": {
+      "rows": 82,
+      "bytes": 9558
+    },
+    "mart_cohort_retention": {
+      "rows": 104,
+      "bytes": 6621
+    },
+    "mart_repeat_purchase": {
+      "rows": 1,
+      "bytes": 3334
+    },
+    "mart_rfm_customers": {
+      "rows": 4419,
+      "bytes": 27150
+    },
+    "mart_rfm_segments": {
+      "rows": 7,
+      "bytes": 8004
+    },
+    "mart_event_names": {
+      "rows": 17,
+      "bytes": 4247
+    },
+    "mart_data_quality": {
+      "rows": 15,
+      "bytes": 7283
+    }
+  }
+}

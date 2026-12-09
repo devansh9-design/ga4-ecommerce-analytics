@@ -1,0 +1,345 @@
+{
+  "google_docs_validation": {
+    "event_count": 4295584,
+    "user_count": 270154,
+    "day_count": 92
+  },
+  "staging_basic_counts": {
+    "event_count": 4295584,
+    "user_count": 270154,
+    "day_count": 92,
+    "first_day": "2020-11-01",
+    "last_day": "2021-01-31"
+  },
+  "profile_overview": {
+    "events_without_session_id": 0,
+    "events": 4295584,
+    "users_with_unsessioned_events": 0,
+    "sessions": 360129,
+    "sessionised_users": 270154,
+    "sessions_without_session_start": 5272,
+    "sessions_with_multiple_session_start": 105,
+    "sessions_without_session_number": 0,
+    "engaged_sessions": 320096,
+    "sessions_without_page_view": 26446,
+    "purchase_sessions": 4848,
+    "purchase_sessions_without_session_start": 103,
+    "closed_funnel_purchase_sessions": 1776
+  },
+  "purchase_integrity": {
+    "purchase_events": 5692.0,
+    "purchase_events_without_session_id": 0.0,
+    "purchase_events_placeholder_transaction_id": 906.0,
+    "distinct_real_transaction_ids": 4451.0,
+    "transaction_ids_seen_more_than_once": 326.0,
+    "purchase_events_null_revenue": 0.0,
+    "purchase_events_zero_revenue": 450.0,
+    "revenue_usd_all_purchase_events": 362165.0,
+    "orders_after_dedup": 5372.0,
+    "revenue_usd_after_dedup": 340647.0
+  },
+  "event_names": [
+    {
+      "event_name": "page_view",
+      "events": 1350428,
+      "users": 269792,
+      "share_of_events": 0.31437587997347977,
+      "events_without_session_id": 0
+    },
+    {
+      "event_name": "user_engagement",
+      "events": 1058721,
+      "users": 213004,
+      "share_of_events": 0.24646730223410834,
+      "events_without_session_id": 0
+    },
+    {
+      "event_name": "scroll",
+      "events": 493072,
+      "users": 138098,
+      "share_of_events": 0.11478578931293161,
+      "events_without_session_id": 0
+    },
+    {
+      "event_name": "view_item",
+      "events": 386068,
+      "users": 61252,
+      "share_of_events": 0.08987555591975387,
+      "events_without_session_id": 0
+    },
+    {
+      "event_name": "session_start",
+      "events": 354970,
+      "users": 267116,
+      "share_of_events": 0.08263602806975721,
+      "events_without_session_id": 0
+    },
+    {
+      "event_name": "first_visit",
+      "events": 257462,
+      "users": 257314,
+      "share_of_events": 0.059936437047907805,
+      "events_without_session_id": 0
+    },
+    {
+      "event_name": "view_promotion",
+      "events": 190104,
+      "users": 102443,
+      "share_of_events": 0.04425568211446918,
+      "events_without_session_id": 0
+    },
+    {
+      "event_name": "add_to_cart",
+      "events": 58543,
+      "users": 12545,
+      "share_of_events": 0.013628647466793806,
+      "events_without_session_id": 0
+    },
+    {
+      "event_name": "begin_checkout",
+      "events": 38757,
+      "users": 9715,
+      "share_of_events": 0.009022521733948166,
+      "events_without_session_id": 0
+    },
+    {
+      "event_name": "select_item",
+      "events": 31007,
+      "users": 13180,
+      "share_of_events": 0.0072183433032621406,
+      "events_without_session_id": 0
+    },
+    {
+      "event_name": "view_search_results",
+      "events": 26172,
+      "users": 14449,
+      "share_of_events": 0.006092768759730923,
+      "events_without_session_id": 0
+    },
+    {
+      "event_name": "add_shipping_info",
+      "events": 19722,
+      "users": 9714,
+      "share_of_events": 0.004591226710966425,
+      "events_without_session_id": 0
+    },
+    {
+      "event_name": "add_payment_info",
+      "events": 13899,
+      "users": 5751,
+      "share_of_events": 0.0032356485171748475,
+      "events_without_session_id": 0
+    },
+    {
+      "event_name": "select_promotion",
+      "events": 9450,
+      "users": 8164,
+      "share_of_events": 0.0021999336993526377,
+      "events_without_session_id": 0
+    },
+    {
+      "event_name": "purchase",
+      "events": 5692,
+      "users": 4419,
+      "share_of_events": 0.0013250817583825621,
+      "events_without_session_id": 0
+    },
+    {
+      "event_name": "click",
+      "events": 1446,
+      "users": 1010,
+      "share_of_events": 0.00033662477558348296,
+      "events_without_session_id": 0
+    },
+    {
+      "event_name": "view_item_list",
+      "events": 71,
+      "users": 44,
+      "share_of_events": 1.652860239725262e-05,
+      "events_without_session_id": 0
+    }
+  ],
+  "data_quality": [
+    {
+      "field": "ecommerce.purchase_revenue_in_usd",
+      "scope": "purchase events",
+      "total_rows": 5692,
+      "null_rows": 0,
+      "other_placeholder_rows": 0,
+      "data_deleted_rows": 0,
+      "not_set_rows": 0,
+      "empty_string_rows": 0,
+      "unusable_rows": 0,
+      "unusable_share": 0.0
+    },
+    {
+      "field": "ecommerce.transaction_id",
+      "scope": "purchase events",
+      "total_rows": 5692,
+      "null_rows": 23,
+      "other_placeholder_rows": 0,
+      "data_deleted_rows": 0,
+      "not_set_rows": 883,
+      "empty_string_rows": 0,
+      "unusable_rows": 906,
+      "unusable_share": 0.15917076598735067
+    },
+    {
+      "field": "items.item_revenue_in_usd",
+      "scope": "item rows (purchase events)",
+      "total_rows": 16003,
+      "null_rows": 448,
+      "other_placeholder_rows": 0,
+      "data_deleted_rows": 0,
+      "not_set_rows": 0,
+      "empty_string_rows": 0,
+      "unusable_rows": 448,
+      "unusable_share": 0.027994750984190464
+    },
+    {
+      "field": "event_params.page_location",
+      "scope": "page_view events",
+      "total_rows": 1350428,
+      "null_rows": 0,
+      "other_placeholder_rows": 0,
+      "data_deleted_rows": 0,
+      "not_set_rows": 0,
+      "empty_string_rows": 0,
+      "unusable_rows": 0,
+      "unusable_share": 0.0
+    },
+    {
+      "field": "event_params.source",
+      "scope": "page_view events",
+      "total_rows": 1350428,
+      "null_rows": 870513,
+      "other_placeholder_rows": 68571,
+      "data_deleted_rows": 8643,
+      "not_set_rows": 0,
+      "empty_string_rows": 0,
+      "unusable_rows": 947727,
+      "unusable_share": 0.7017975041986688
+    },
+    {
+      "field": "items.item_name",
+      "scope": "item rows (ecommerce events)",
+      "total_rows": 3509655,
+      "null_rows": 0,
+      "other_placeholder_rows": 0,
+      "data_deleted_rows": 0,
+      "not_set_rows": 2534,
+      "empty_string_rows": 0,
+      "unusable_rows": 2534,
+      "unusable_share": 0.0007220082885639757
+    },
+    {
+      "field": "items.item_id",
+      "scope": "item rows (ecommerce events)",
+      "total_rows": 3509655,
+      "null_rows": 0,
+      "other_placeholder_rows": 0,
+      "data_deleted_rows": 0,
+      "not_set_rows": 2534,
+      "empty_string_rows": 0,
+      "unusable_rows": 2534,
+      "unusable_share": 0.0007220082885639757
+    },
+    {
+      "field": "items.item_category",
+      "scope": "item rows (ecommerce events)",
+      "total_rows": 3509655,
+      "null_rows": 0,
+      "other_placeholder_rows": 0,
+      "data_deleted_rows": 0,
+      "not_set_rows": 2534,
+      "empty_string_rows": 13946,
+      "unusable_rows": 16480,
+      "unusable_share": 0.004695618230281894
+    },
+    {
+      "field": "event_params.ga_session_id",
+      "scope": "all events",
+      "total_rows": 4295584,
+      "null_rows": 0,
+      "other_placeholder_rows": 0,
+      "data_deleted_rows": 0,
+      "not_set_rows": 0,
+      "empty_string_rows": 0,
+      "unusable_rows": 0,
+      "unusable_share": 0.0
+    },
+    {
+      "field": "event_params.ga_session_number",
+      "scope": "all events",
+      "total_rows": 4295584,
+      "null_rows": 0,
+      "other_placeholder_rows": 0,
+      "data_deleted_rows": 0,
+      "not_set_rows": 0,
+      "empty_string_rows": 0,
+      "unusable_rows": 0,
+      "unusable_share": 0.0
+    },
+    {
+      "field": "device.category",
+      "scope": "all events",
+      "total_rows": 4295584,
+      "null_rows": 0,
+      "other_placeholder_rows": 0,
+      "data_deleted_rows": 0,
+      "not_set_rows": 0,
+      "empty_string_rows": 0,
+      "unusable_rows": 0,
+      "unusable_share": 0.0
+    },
+    {
+      "field": "geo.country",
+      "scope": "all events",
+      "total_rows": 4295584,
+      "null_rows": 0,
+      "other_placeholder_rows": 0,
+      "data_deleted_rows": 0,
+      "not_set_rows": 32208,
+      "empty_string_rows": 0,
+      "unusable_rows": 32208,
+      "unusable_share": 0.0074979327607142595
+    },
+    {
+      "field": "traffic_source.medium",
+      "scope": "all events",
+      "total_rows": 4295584,
+      "null_rows": 0,
+      "other_placeholder_rows": 597482,
+      "data_deleted_rows": 313917,
+      "not_set_rows": 0,
+      "empty_string_rows": 0,
+      "unusable_rows": 911399,
+      "unusable_share": 0.21217115065145972
+    },
+    {
+      "field": "traffic_source.name",
+      "scope": "all events",
+      "total_rows": 4295584,
+      "null_rows": 0,
+      "other_placeholder_rows": 782379,
+      "data_deleted_rows": 306045,
+      "not_set_rows": 0,
+      "empty_string_rows": 0,
+      "unusable_rows": 1088424,
+      "unusable_share": 0.2533820779665815
+    },
+    {
+      "field": "traffic_source.source",
+      "scope": "all events",
+      "total_rows": 4295584,
+      "null_rows": 0,
+      "other_placeholder_rows": 1131013,
+      "data_deleted_rows": 308695,
+      "not_set_rows": 0,
+      "empty_string_rows": 0,
+      "unusable_rows": 1439708,
+      "unusable_share": 0.33516001549498275
+    }
+  ],
+  "validation_passed": true
+}
