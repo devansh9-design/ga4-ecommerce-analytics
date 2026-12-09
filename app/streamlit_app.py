@@ -46,8 +46,8 @@ def main() -> None:
         st.stop()
     f = sidebar_filters()
     pages = [
-        st.Page(lambda: V.page_overview(f), title="Overview", icon="📈", url_path="overview",
-                default=True),
+        # The default page is always served at "/", so it takes no url_path.
+        st.Page(lambda: V.page_overview(f), title="Overview", icon="📈", default=True),
         st.Page(lambda: V.page_funnel(f), title="Funnel", icon="🔻", url_path="funnel"),
         st.Page(lambda: V.page_products(f), title="Products", icon="🛍️", url_path="products"),
         st.Page(lambda: V.page_cohorts(f), title="Cohorts", icon="🗓️", url_path="cohorts"),

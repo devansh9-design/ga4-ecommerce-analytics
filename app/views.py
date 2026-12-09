@@ -149,14 +149,14 @@ def page_funnel(f: Filters) -> None:
     left.plotly_chart(T.style(fig, 380), width="stretch")
     right.markdown("**Sessions reaching each step**")
     right.dataframe(
-        fc.rename(columns={"step_name": "step", "pct_of_start": "of session_start",
-                           "pct_of_previous": "of previous step"})
-        [["step", "sessions", "of session_start", "of previous step"]],
+        fc.rename(columns={"step_name": "step", "pct_of_start": "% of start",
+                           "pct_of_previous": "% of prev."})
+        [["step", "sessions", "% of start", "% of prev."]],
         hide_index=True, width="stretch",
         column_config={
             "sessions": st.column_config.NumberColumn(format="localized"),
-            "of session_start": st.column_config.NumberColumn(format="percent"),
-            "of previous step": st.column_config.NumberColumn(format="percent"),
+            "% of start": st.column_config.NumberColumn(format="percent"),
+            "% of prev.": st.column_config.NumberColumn(format="percent"),
         })
     st.info(f"Biggest step drop-off in this selection: **{worst['step_name']}** keeps "
             f"{T.pct(worst['pct_of_previous'], 1)} of sessions from the previous step.")
@@ -214,6 +214,7 @@ def page_products(_: Filters) -> None:
         title="Views vs add-to-cart rate per item",
     )
     fig.update_traces(marker=dict(size=9, line=dict(width=1, color=T.SURFACE)))
+    fig.update_layout(legend=dict(orientation="h", yanchor="top", y=-0.16, x=0, title=None))
     fig.update_yaxes(tickformat=".0%", title="Add-to-cart rate (sessions)")
     fig.update_xaxes(title="Sessions that viewed the item (log scale)")
     st.plotly_chart(T.style(fig, 420), width="stretch")
