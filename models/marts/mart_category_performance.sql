@@ -1,7 +1,7 @@
 with item_events as (
     select
         coalesce(item_category, '(null)') as item_category,
-        *
+        * except (item_category)
     from {{ ref('stg_ga4__event_items') }}
     where session_key is not null
 )
