@@ -1,0 +1,17 @@
+# Contains no secrets: auth comes from Application Default Credentials
+# (`gcloud auth application-default login`). Project id is read from the environment.
+ga4_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      dataset: "{{ env_var('DBT_DATASET', 'ga4_analytics') }}"
+      location: US
+      threads: 4
+      priority: interactive
+      job_execution_timeout_seconds: 900
+      job_retries: 1
+      # Hard cost guard: BigQuery refuses any single query that would bill more than 20 GB.
+      maximum_bytes_billed: 20000000000

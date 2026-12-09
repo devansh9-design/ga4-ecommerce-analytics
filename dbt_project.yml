@@ -1,0 +1,51 @@
+name: ga4_analytics
+version: "1.0.0"
+config-version: 2
+profile: ga4_analytics
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # GA4 sample window. Every read of the public events table filters _TABLE_SUFFIX to this range.
+  start_suffix: "20201101"
+  end_suffix: "20210131"
+  start_date: "2020-11-01"
+  end_date: "2021-01-31"
+  # Closed funnel, in order.
+  funnel_steps:
+    - session_start
+    - view_item
+    - add_to_cart
+    - begin_checkout
+    - add_shipping_info
+    - add_payment_info
+    - purchase
+  top_n_countries: 10
+  top_n_source_mediums: 12
+  # Placeholder values the obfuscated dataset uses instead of real values.
+  placeholder_values: ["<Other>", "(data deleted)", "(not set)", ""]
+  # Products: minimum view-sessions before an item can be flagged.
+  min_item_view_sessions: 100
+
+# Sandbox: no DML, so table/view materialisations only (never incremental).
+models:
+  ga4_analytics:
+    staging:
+      +materialized: table
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table
+
+seeds:
+  ga4_analytics:
+    +column_types:
+      segment: string
+      description: string
+      action: string

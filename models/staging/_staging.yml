@@ -1,0 +1,29 @@
+version: 2
+models:
+- name: stg_ga4__events
+  description: Needed columns of the public GA4 events, flattened params, one row per event.
+  columns:
+  - name: event_date
+    data_tests:
+    - not_null
+  - name: event_ts
+    data_tests:
+    - not_null
+  - name: event_name
+    data_tests:
+    - not_null
+  - name: user_pseudo_id
+    data_tests:
+    - not_null
+- name: stg_ga4__event_items
+  description: One row per item in view_item / add_to_cart / begin_checkout / purchase events.
+  columns:
+  - name: event_name
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - view_item
+          - add_to_cart
+          - begin_checkout
+          - purchase
