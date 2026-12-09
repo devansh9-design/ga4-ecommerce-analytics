@@ -61,7 +61,7 @@ the data also contains `(data deleted)` and `(not set)`. The principle: **measur
 | Traffic source | `<Other>`/`(data deleted)` → channel group **Obfuscated**; NULL → **Unknown (NULL)**. Kept, so shares sum to 100% and the reader sees how much is unknowable |
 | Country | placeholders/NULL → **Unknown / placeholder**; top 10 real countries by sessions; rest → **All other countries** (not "Other", to avoid confusion with `<Other>`) |
 | Items | kept as their own rows with `is_placeholder_item` / `is_placeholder_category` flags; add-to-cart rates above 1 (possible with obfuscation) are flagged, and the dbt test is a *warning*, not a silent cap |
-| Purchases | `profile` reports duplicate and placeholder `transaction_id`s and NULL/zero revenue; RFM frequency uses **distinct purchase sessions** so duplicated events don't inflate it; AOV tests exclude NULL/zero-revenue orders and say how many |
+| Purchases | Some orders were logged twice (same session, `transaction_id` and revenue, usually the same second). `int_orders` keeps one order per session + `transaction_id` (session + timestamp for placeholder ids); item rows and session revenue use the same rule. The same id under different users is kept, since that is an obfuscation collision, not a duplicate. The data profile shows events vs orders and revenue before and after. AOV tests exclude zero-revenue orders and say how many |
 
 ## 4. Why each statistical test
 
@@ -90,8 +90,9 @@ What `analysis/stats.py` does: for each comparison it stratifies by channel, cou
 type and season, computes the per-stratum difference, pools them with **Mantel-Haenszel**
 weights, and reports whether the sign flips. The report states plainly whether a reversal was
 found in this data. If none was, it doesn't invent one and shows the biggest *change* instead.
-How to say it: "Desktop is associated with higher conversion; part of that gap goes away once
-we hold channel fixed, so the channel mix explains some of it."
+How to say it, for a gap that does shrink: "Segment A is associated with higher conversion;
+part of that gap goes away once we hold channel fixed, so the channel mix explains some of it."
+In this dataset the adjustments barely moved any gap, and the report says exactly that.
 
 ## 6. A/B test design for the biggest drop-off <a id="ab-test-design"></a>
 
@@ -118,7 +119,7 @@ in [reports/stats.md §6](../reports/stats.md#6-ab-test-sizing-for-the-biggest-d
   peak (traffic and intent aren't typical), and don't peek: fix the duration up front or use a
   sequential method.
 
-## 7. Likely interview questions
+## 7. Likely interview questions (11)
 
 **1. Why not just count `purchase` events / `view_item` events for the funnel?**
 That's an open funnel. Users can enter mid-funnel, so step counts aren't nested and drop-off
@@ -179,18 +180,27 @@ Everything downstream reads the small, partitioned/clustered staging table. Ever
 dry-run and logged; anything > 20 GB is refused; dbt has `maximum_bytes_billed`. Exports use
 `tabledata.list`, which is free.
 
-**8. Desktop converts better than mobile. Should we invest in desktop marketing?**
-Not on this evidence. It's an association: device mix is confounded with channel, country and
-intent (people research on mobile and buy on desktop, which also breaks session-level
-attribution). I'd look at the stratified results, then at cross-device user journeys, and the
-mobile checkout gap is a candidate for an A/B test rather than a budget shift.
+**8. What went wrong while building this, and how did you catch it?**
+(a) The staging table came out empty: in the BigQuery sandbox every partition expires 60 days
+after its *partition date*, so partitioning 2020-21 events by date deleted them on write, and
+`not_null` tests pass on an empty table. Fix: cluster instead of partition, plus a test that
+staging row count equals the source's (`count(*)` reads 0 bytes). (b) Revenue was inflated by
+duplicate purchase events; found by profiling repeated `transaction_id`s, fixed by de-duplicating
+orders. (c) A test I wrote assumed users ≤ sessions at every funnel step; it failed because
+buying spans visits, which became a finding instead of a bug.
 
-**9. p is tiny but the lift is small. What do you report?**
+**9. Returning users convert far better than new ones. Should we shift budget to retargeting?**
+Not on this evidence alone. It's an association: returning users have already shown intent, so
+part of the gap is who they are, not what we did. The actionable piece is the checkout gap
+(new users finish checkout much less often), which suggests first-time-buyer friction we can
+A/B test, e.g. guest checkout. Cross-device journeys also break session-level attribution.
+
+**10. p is tiny but the lift is small. What do you report?**
 The effect size and CI first. With very large n almost everything is "significant"; the
 decision depends on whether the gap is worth acting on (practical significance, opportunity
 sizing), not on p.
 
-**10. How would you make the pipeline production-ready outside the sandbox?**
+**11. How would you make the pipeline production-ready outside the sandbox?**
 Incremental models on `event_date` partitions (with billing, DML is available), source freshness
 tests, scheduled runs (Airflow / dbt Cloud / Cloud Composer), session-scoped source/medium
 instead of first-touch, a proper order table keyed on `transaction_id`, and alerting on test
