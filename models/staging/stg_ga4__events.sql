@@ -1,9 +1,11 @@
 {{
     config(
-        partition_by={'field': 'event_date', 'data_type': 'date'},
         cluster_by=['event_name', 'user_pseudo_id']
     )
 }}
+
+-- Not partitioned on purpose: in the BigQuery sandbox every partition expires 60 days after
+-- its partition date, so 2020-21 partitions would be deleted the moment they were written.
 
 -- The only model that reads the public events table. Selects just the columns the project
 -- needs (never SELECT *) and filters _TABLE_SUFFIX to the analysis window.
