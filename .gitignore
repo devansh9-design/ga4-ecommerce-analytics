@@ -25,3 +25,6 @@ Thumbs.db
 .vscode/
 .idea/
 .user.yml
+
+# Local editor/agent config
+.claude/
